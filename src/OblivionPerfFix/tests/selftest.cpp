@@ -1290,6 +1290,13 @@ int wmain(int argc, wchar_t** argv)
               "DialogueSubtitlesSettingFix (removed): -1 by default and when missing");
         put(ini, "[Fixes]\r\nDialogueSubtitlesSettingFix=1\r\n");
         Check(LoadConfig(ini).dialogueSubtitlesSettingFixObsolete == 1, "DialogueSubtitlesSettingFix=1 in an old ini is read (one log line only)");
+        // MenuLoadKeep / MenuLoadKeepMB (menubuild): the defaults when missing, and both keys are read (2.0.1 ignored them)
+        Check(Config().menuLoadKeep == 1 && LoadConfig(ini).menuLoadKeep == 1, "MenuLoadKeep: 1 by default and when missing");
+        Check(Config().menuLoadKeepMB == 64 && LoadConfig(ini).menuLoadKeepMB == 64, "MenuLoadKeepMB: 64 by default and when missing");
+        put(ini, "[Fixes]\r\nMenuLoadKeep=0\r\nMenuLoadKeepMB=8\r\n");
+        Check(LoadConfig(ini).menuLoadKeep == 0 && LoadConfig(ini).menuLoadKeepMB == 8, "MenuLoadKeep=0 and MenuLoadKeepMB=8 are read");
+        put(ini, "[Fixes]\r\nMenuLoadKeep=2\r\n");
+        Check(LoadConfig(ini).menuLoadKeep == 1, "MenuLoadKeep=2 reads as 1 (0 = off, anything else = on)");
         put(ini, "[Fixes]\r\nDrawBehindLoadingScreen=0\r\n");
         {
             char why[160] = "";

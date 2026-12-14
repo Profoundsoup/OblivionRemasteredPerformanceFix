@@ -188,6 +188,10 @@ Config LoadConfig(const wchar_t* iniPath)
     c.npcBodiesOneLock = get(L"Fixes", L"NpcBodiesOneLock", c.npcBodiesOneLock);
     c.clothRegisterLite = get(L"Fixes", L"ClothRegisterLite", c.clothRegisterLite);
     c.menuLoadPreload = get(L"Fixes", L"MenuLoadPreload", c.menuLoadPreload) != 0 ? 1 : 0;
+    // MenuLoadKeep / MenuLoadKeepMB (menubuild): documented in the ini, but 2.0.1 never read them, so the compiled
+    // defaults (1, 64) always applied. 0 = off, anything else = on; SetMenuLoadKeep bounds the MB to 1..1024.
+    c.menuLoadKeep = get(L"Fixes", L"MenuLoadKeep", c.menuLoadKeep) != 0 ? 1 : 0;
+    c.menuLoadKeepMB = get(L"Fixes", L"MenuLoadKeepMB", c.menuLoadKeepMB);
     {
         const int v = get(L"Fixes", L"UnfreezeClothSkip", c.unfreezeClothSkip);
         c.unfreezeClothSkip = v != 0 ? 1 : 0;
