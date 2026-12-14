@@ -153,7 +153,7 @@ uint64_t NowUs()
 {
     LARGE_INTEGER t;
     QueryPerformanceCounter(&t);
-    return static_cast<uint64_t>(t.QuadPart) * 1000000ull / g_freq;
+    return QpcToMicroseconds(static_cast<uint64_t>(t.QuadPart), g_freq);  // no overflow
 }
 
 bool Copy(const uint8_t* from, uint8_t* to, size_t n)
