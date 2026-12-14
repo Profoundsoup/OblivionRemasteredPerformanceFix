@@ -1285,11 +1285,24 @@ int wmain(int argc, wchar_t** argv)
         Check(Config().physicsSubstepCap == 1 && LoadConfig(ini).physicsSubstepCap == 1, "PhysicsSubstepCap: 1 by default and when missing (1.6.0)");
         put(ini, "[Fixes]\r\nPhysicsSubstepCap=0\r\n");
         Check(LoadConfig(ini).physicsSubstepCap == 0, "PhysicsSubstepCap=0 is read");
+        // MemoryReliefRamMB / MemoryReliefCommitMB (not in the shipped ini): 1024 when missing, a negative value reads as 0
+        Check(Config().memoryReliefRamMB == 1024 && LoadConfig(ini).memoryReliefRamMB == 1024 && LoadConfig(ini).memoryReliefCommitMB == 1024,
+              "MemoryReliefRamMB / MemoryReliefCommitMB: 1024 by default and when missing");
+        put(ini, "[Fixes]\r\nMemoryReliefRamMB=-1\r\nMemoryReliefCommitMB=-5\r\n");
+        Check(LoadConfig(ini).memoryReliefRamMB == 0 && LoadConfig(ini).memoryReliefCommitMB == 0,
+              "MemoryReliefRamMB=-1 / MemoryReliefCommitMB=-5 read as 0 (that relief stage never starts)");
         // DialogueSubtitlesSettingFix (removed after 2.0.0, #57): -1 when missing, an old ini's value is kept only for its log line
         Check(Config().dialogueSubtitlesSettingFixObsolete == -1 && LoadConfig(ini).dialogueSubtitlesSettingFixObsolete == -1,
               "DialogueSubtitlesSettingFix (removed): -1 by default and when missing");
         put(ini, "[Fixes]\r\nDialogueSubtitlesSettingFix=1\r\n");
         Check(LoadConfig(ini).dialogueSubtitlesSettingFixObsolete == 1, "DialogueSubtitlesSettingFix=1 in an old ini is read (one log line only)");
+        // MenuLoadKeep / MenuLoadKeepMB (menubuild): the defaults when missing, and both keys are read (2.0.1 ignored them)
+        Check(Config().menuLoadKeep == 1 && LoadConfig(ini).menuLoadKeep == 1, "MenuLoadKeep: 1 by default and when missing");
+        Check(Config().menuLoadKeepMB == 64 && LoadConfig(ini).menuLoadKeepMB == 64, "MenuLoadKeepMB: 64 by default and when missing");
+        put(ini, "[Fixes]\r\nMenuLoadKeep=0\r\nMenuLoadKeepMB=8\r\n");
+        Check(LoadConfig(ini).menuLoadKeep == 0 && LoadConfig(ini).menuLoadKeepMB == 8, "MenuLoadKeep=0 and MenuLoadKeepMB=8 are read");
+        put(ini, "[Fixes]\r\nMenuLoadKeep=2\r\n");
+        Check(LoadConfig(ini).menuLoadKeep == 1, "MenuLoadKeep=2 reads as 1 (0 = off, anything else = on)");
         put(ini, "[Fixes]\r\nDrawBehindLoadingScreen=0\r\n");
         {
             char why[160] = "";

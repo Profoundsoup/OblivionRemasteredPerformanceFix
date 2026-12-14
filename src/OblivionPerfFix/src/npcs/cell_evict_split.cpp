@@ -117,7 +117,7 @@ uint64_t Us()
     if (!f.QuadPart) QueryPerformanceFrequency(&f);
     LARGE_INTEGER c;
     QueryPerformanceCounter(&c);
-    return static_cast<uint64_t>(c.QuadPart * 1000000 / f.QuadPart);
+    return QpcToMicroseconds(static_cast<uint64_t>(c.QuadPart), static_cast<uint64_t>(f.QuadPart));  // no overflow
 }
 
 bool IsActor(const void* ref)

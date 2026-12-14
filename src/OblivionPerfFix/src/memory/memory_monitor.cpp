@@ -1248,7 +1248,19 @@ void SnapshotKeys()
         for (const wchar_t* e = section; e < section + n && *e; e += wcslen(e) + 1) {
             if (*e == L';' || *e == L'#') continue;
             char kv[160];
-            WideCharToMultiByte(CP_UTF8, 0, e, -1, kv, sizeof kv, nullptr, nullptr);
+            // A line too long for kv fails the conversion and used to leave kv unterminated (Append then read past it):
+            // keep the line's first 50 UTF-16 units (at most 150 UTF-8 bytes) and mark the cut instead.
+            const int wlen = static_cast<int>(wcslen(e));
+            int k = WideCharToMultiByte(CP_UTF8, 0, e, wlen, kv, static_cast<int>(sizeof kv) - 1, nullptr, nullptr);
+            if (k <= 0) {
+                k = WideCharToMultiByte(CP_UTF8, 0, e, wlen < 50 ? wlen : 50, kv, static_cast<int>(sizeof kv) - 4, nullptr, nullptr);
+                if (k > 0) {
+                    kv[k++] = '.';
+                    kv[k++] = '.';
+                    kv[k++] = '.';
+                }
+            }
+            kv[k > 0 ? k : 0] = 0;
             Append(out, sizeof g_keys[0], len, " ");
             Append(out, sizeof g_keys[0], len, kv);
         }

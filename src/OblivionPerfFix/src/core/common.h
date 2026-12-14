@@ -17,7 +17,7 @@
 #define OPF_VERSION "2.0.1"
 // The release label after the version (the tag is v<OPF_VERSION><OPF_RELEASE_SUFFIX>): in the log's first line and the DLL's
 // version resource (build.ps1 reads both lines; CI checks the tag against OPF_VERSION).
-#define OPF_RELEASE_SUFFIX ""
+#define OPF_RELEASE_SUFFIX "-review-test"  // TEST BUILD ONLY: not part of any patch
 
 namespace opf {
 

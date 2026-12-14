@@ -94,7 +94,8 @@ uint64_t ReadOnce(const std::wstring& path, uint8_t* buf, uint64_t cap, bool* op
     uint64_t total = 0;
     while (total < cap) {
         DWORD got = 0;
-        if (!ReadFile(h, buf, static_cast<DWORD>(kBuffer), &got, nullptr) || got == 0) break;
+        const uint64_t left = cap - total;  // the last read stops at the cap (it read a whole buffer past it)
+        if (!ReadFile(h, buf, static_cast<DWORD>(left < kBuffer ? left : kBuffer), &got, nullptr) || got == 0) break;
         total += got;
     }
     CloseHandle(h);

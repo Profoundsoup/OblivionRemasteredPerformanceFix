@@ -188,6 +188,10 @@ Config LoadConfig(const wchar_t* iniPath)
     c.npcBodiesOneLock = get(L"Fixes", L"NpcBodiesOneLock", c.npcBodiesOneLock);
     c.clothRegisterLite = get(L"Fixes", L"ClothRegisterLite", c.clothRegisterLite);
     c.menuLoadPreload = get(L"Fixes", L"MenuLoadPreload", c.menuLoadPreload) != 0 ? 1 : 0;
+    // MenuLoadKeep / MenuLoadKeepMB (menubuild): documented in the ini, but 2.0.1 never read them, so the compiled
+    // defaults (1, 64) always applied. 0 = off, anything else = on; SetMenuLoadKeep bounds the MB to 1..1024.
+    c.menuLoadKeep = get(L"Fixes", L"MenuLoadKeep", c.menuLoadKeep) != 0 ? 1 : 0;
+    c.menuLoadKeepMB = get(L"Fixes", L"MenuLoadKeepMB", c.menuLoadKeepMB);
     {
         const int v = get(L"Fixes", L"UnfreezeClothSkip", c.unfreezeClothSkip);
         c.unfreezeClothSkip = v != 0 ? 1 : 0;
@@ -384,6 +388,10 @@ Config LoadConfig(const wchar_t* iniPath)
     c.memoryRelief = get(L"Fixes", L"MemoryRelief", c.memoryRelief) != 0;
     c.memoryReliefRamMB = get(L"Fixes", L"MemoryReliefRamMB", c.memoryReliefRamMB);
     c.memoryReliefCommitMB = get(L"Fixes", L"MemoryReliefCommitMB", c.memoryReliefCommitMB);
+    // Hidden keys: a negative value became a limit near 2^64 after the MB -> bytes shift (memory_monitor.cpp UpdateRelief),
+    // so relief started and never released. A negative value now reads as 0: that relief stage never starts.
+    if (c.memoryReliefRamMB < 0) c.memoryReliefRamMB = 0;
+    if (c.memoryReliefCommitMB < 0) c.memoryReliefCommitMB = 0;
     c.sharedMemoryGpu = get(L"Fixes", L"SharedMemoryGpu", c.sharedMemoryGpu);
     c.vramRelief = get(L"Fixes", L"VramRelief", c.vramRelief) != 0;
     c.vramReliefPauseTranslate = get(L"Fixes", L"VramReliefPauseTranslate", c.vramReliefPauseTranslate) != 0;

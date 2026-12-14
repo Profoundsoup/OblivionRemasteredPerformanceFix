@@ -213,7 +213,7 @@ uint64_t NowUs()
     }();
     LARGE_INTEGER t;
     QueryPerformanceCounter(&t);
-    return static_cast<uint64_t>(t.QuadPart) * 1000000ull / static_cast<uint64_t>(f.QuadPart);
+    return QpcToMicroseconds(static_cast<uint64_t>(t.QuadPart), static_cast<uint64_t>(f.QuadPart));  // no overflow
 }
 
 Item* ItemAt(int32_t index)
