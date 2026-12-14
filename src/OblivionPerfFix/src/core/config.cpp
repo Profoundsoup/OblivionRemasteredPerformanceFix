@@ -388,6 +388,10 @@ Config LoadConfig(const wchar_t* iniPath)
     c.memoryRelief = get(L"Fixes", L"MemoryRelief", c.memoryRelief) != 0;
     c.memoryReliefRamMB = get(L"Fixes", L"MemoryReliefRamMB", c.memoryReliefRamMB);
     c.memoryReliefCommitMB = get(L"Fixes", L"MemoryReliefCommitMB", c.memoryReliefCommitMB);
+    // Hidden keys: a negative value became a limit near 2^64 after the MB -> bytes shift (memory_monitor.cpp UpdateRelief),
+    // so relief started and never released. A negative value now reads as 0: that relief stage never starts.
+    if (c.memoryReliefRamMB < 0) c.memoryReliefRamMB = 0;
+    if (c.memoryReliefCommitMB < 0) c.memoryReliefCommitMB = 0;
     c.sharedMemoryGpu = get(L"Fixes", L"SharedMemoryGpu", c.sharedMemoryGpu);
     c.vramRelief = get(L"Fixes", L"VramRelief", c.vramRelief) != 0;
     c.vramReliefPauseTranslate = get(L"Fixes", L"VramReliefPauseTranslate", c.vramReliefPauseTranslate) != 0;

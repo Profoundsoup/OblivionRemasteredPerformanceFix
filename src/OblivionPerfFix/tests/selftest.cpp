@@ -1285,6 +1285,12 @@ int wmain(int argc, wchar_t** argv)
         Check(Config().physicsSubstepCap == 1 && LoadConfig(ini).physicsSubstepCap == 1, "PhysicsSubstepCap: 1 by default and when missing (1.6.0)");
         put(ini, "[Fixes]\r\nPhysicsSubstepCap=0\r\n");
         Check(LoadConfig(ini).physicsSubstepCap == 0, "PhysicsSubstepCap=0 is read");
+        // MemoryReliefRamMB / MemoryReliefCommitMB (not in the shipped ini): 1024 when missing, a negative value reads as 0
+        Check(Config().memoryReliefRamMB == 1024 && LoadConfig(ini).memoryReliefRamMB == 1024 && LoadConfig(ini).memoryReliefCommitMB == 1024,
+              "MemoryReliefRamMB / MemoryReliefCommitMB: 1024 by default and when missing");
+        put(ini, "[Fixes]\r\nMemoryReliefRamMB=-1\r\nMemoryReliefCommitMB=-5\r\n");
+        Check(LoadConfig(ini).memoryReliefRamMB == 0 && LoadConfig(ini).memoryReliefCommitMB == 0,
+              "MemoryReliefRamMB=-1 / MemoryReliefCommitMB=-5 read as 0 (that relief stage never starts)");
         // DialogueSubtitlesSettingFix (removed after 2.0.0, #57): -1 when missing, an old ini's value is kept only for its log line
         Check(Config().dialogueSubtitlesSettingFixObsolete == -1 && LoadConfig(ini).dialogueSubtitlesSettingFixObsolete == -1,
               "DialogueSubtitlesSettingFix (removed): -1 by default and when missing");
