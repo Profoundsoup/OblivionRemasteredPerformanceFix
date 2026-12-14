@@ -9,6 +9,21 @@ Downloads, checksums and build attestations: https://github.com/LTSharpe/Oblivio
 Bug fixes say whose bug it was: **game bug** = also happens without OblivionPerfFix (in the game, its engine or a
 driver library); **our bug** = caused by an earlier version of OblivionPerfFix.
 
+## Unreleased
+
+### Fixes of our own bugs
+- **`MenuLoadKeep` and `MenuLoadKeepMB` are read from the ini again** (**our bug** in 2.0.1: both keys were documented
+  but never read, so `MenuLoadKeep=0` did not switch the fix off and `MenuLoadKeepMB` did not change the cap). The
+  shipped values are the defaults, so an unedited ini behaves as before.
+- **Menu and plugin prefetch: the last read of a file stops at the byte cap** (**our bug**: it could read up to one
+  buffer past it).
+- **Three timers no longer overflow after days of PC uptime** (`CellEvictSplit`, `ClothDefer`, `MenuLoadKeep`; **our
+  bug**: one wrong interval after about 10 to 21 days of counter time).
+- **Crash report: an ini line longer than 159 bytes is cut instead of copying stray bytes** (**our bug**; the shipped
+  ini cannot trigger it).
+- **Hidden keys `MemoryReliefRamMB` / `MemoryReliefCommitMB`: a negative value reads as 0** (**our bug**: it kept
+  memory relief on for the whole session).
+
 ## 2.0.1
 2026-12-12. For Oblivion Remastered, Steam build 19115871 (Game Pass experimental).
 
